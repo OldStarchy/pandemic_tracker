@@ -142,6 +142,15 @@ export function MainLayout({ children }: { children: ReactNode }) {
 								}}
 							>
 								<section>
+									<H3>Exile from the Bottom of the Deck</H3>
+									<Para>
+										The "Draw Bottom" popup now also has an
+										"Exile" button, so you can exile the
+										bottom card of the Infection Deck
+										without having to draw it first.
+									</Para>
+								</section>
+								<section>
 									<H3>Added the Exile Deck</H3>
 									<Para>
 										A new deck that can be used to exile

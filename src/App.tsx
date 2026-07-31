@@ -380,6 +380,15 @@ function App() {
 					onCancel={() => {
 						setDrawBottomPickerVisible(false);
 					}}
+					onExileCard={(card) => {
+						if (!exileDeck) dispatch(createDeck(EXILE_DECK));
+
+						dispatch(
+							moveCard(INFECTION_DECK, -1, EXILE_DECK, 0, 1),
+						);
+						dispatch(revealCard(EXILE_DECK, 0, card));
+						dispatch(setKeyframe());
+					}}
 					onSelectCard={(card) => {
 						dispatch(
 							moveCard(INFECTION_DECK, -1, DISCARD_DECK, 0, 1),
