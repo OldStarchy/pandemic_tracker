@@ -92,7 +92,11 @@ function App() {
 
 		setSelectedCardsToDelete({});
 		dispatch(destroyCard(...idsToDelete));
-		dispatch(setKeyframe());
+		dispatch(
+			setKeyframe(
+				`Deleted ${idsToDelete.length} card${idsToDelete.length === 1 ? '' : 's'}`,
+			),
+		);
 	}, [selectedCardsToDelete, universe.cards]);
 
 	const [enableAutoSave, setEnableAutoSave] = useState(false);
@@ -219,7 +223,7 @@ function App() {
 							const { universe, drawCount } = loadSave(json);
 
 							dispatch(load(universe));
-							dispatch(setKeyframe());
+							dispatch(setKeyframe('Imported deck from file'));
 							setDrawww(drawCount);
 						};
 						input.click();
@@ -289,7 +293,7 @@ function App() {
 					<Button
 						onClick={() => {
 							dispatch(shuffleDeck(INFECTION_DECK));
-							dispatch(setKeyframe());
+							dispatch(setKeyframe(`Shuffled the ${INFECTION_DECK}`));
 						}}
 						disabled={!canShuffleInfectionDeck}
 					>
@@ -309,7 +313,11 @@ function App() {
 									-1,
 								),
 							);
-							dispatch(setKeyframe());
+							dispatch(
+								setKeyframe(
+									`Shuffled and restacked the ${DISCARD_DECK} into the ${INFECTION_DECK}`,
+								),
+							);
 						}}
 						disabled={(discardDeck?.items.length ?? 0) === 0}
 					>
@@ -323,7 +331,11 @@ function App() {
 							dispatch(
 								moveCard(EXILE_DECK, 0, INFECTION_DECK, 0, -1),
 							);
-							dispatch(setKeyframe());
+							dispatch(
+								setKeyframe(
+									`Shuffled and restacked the ${EXILE_DECK} into the ${INFECTION_DECK}`,
+								),
+							);
 						}}
 						disabled={(exileDeck?.items.length ?? 0) === 0}
 					>
@@ -361,7 +373,11 @@ function App() {
 
 						dispatch(moveCard(INFECTION_DECK, 0, EXILE_DECK, 0, 1));
 						dispatch(revealCard(EXILE_DECK, 0, card));
-						dispatch(setKeyframe());
+						dispatch(
+							setKeyframe(
+								`Exiled ${card} from the top of the ${INFECTION_DECK}`,
+							),
+						);
 					}}
 					onSelectCard={(card) => {
 						if (!infectionDeck) return;
@@ -370,7 +386,11 @@ function App() {
 							moveCard(INFECTION_DECK, 0, DISCARD_DECK, 0, 1),
 						);
 						dispatch(revealCard(DISCARD_DECK, 0, card));
-						dispatch(setKeyframe());
+						dispatch(
+							setKeyframe(
+								`Drew ${card} from the top of the ${INFECTION_DECK}`,
+							),
+						);
 					}}
 				/>
 			</Popup>
@@ -387,14 +407,22 @@ function App() {
 							moveCard(INFECTION_DECK, -1, EXILE_DECK, 0, 1),
 						);
 						dispatch(revealCard(EXILE_DECK, 0, card));
-						dispatch(setKeyframe());
+						dispatch(
+							setKeyframe(
+								`Exiled ${card} from the bottom of the ${INFECTION_DECK}`,
+							),
+						);
 					}}
 					onSelectCard={(card) => {
 						dispatch(
 							moveCard(INFECTION_DECK, -1, DISCARD_DECK, 0, 1),
 						);
 						dispatch(revealCard(DISCARD_DECK, 0, card));
-						dispatch(setKeyframe());
+						dispatch(
+							setKeyframe(
+								`Drew ${card} from the bottom of the ${INFECTION_DECK}`,
+							),
+						);
 
 						setDrawBottomPickerVisible(false);
 					}}

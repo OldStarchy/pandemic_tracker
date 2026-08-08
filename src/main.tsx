@@ -3,7 +3,9 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App.tsx';
 import { MainLayout } from './components/layout/MainLayout';
+import { ToastDrawer } from './components/ToastDrawer';
 import { AppStateProvider } from './context/AppState.tsx';
+import { ToastProvider } from './context/ToastContext';
 import { UniverseProvider } from './context/universe/UniverseContext';
 import './index.css';
 import './reset.css';
@@ -25,12 +27,15 @@ Sentry.init({
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
 	<React.StrictMode>
-		<UniverseProvider>
-			<MainLayout>
-				<AppStateProvider>
-					<App />
-				</AppStateProvider>
-			</MainLayout>
-		</UniverseProvider>
+		<ToastProvider>
+			<UniverseProvider>
+				<MainLayout>
+					<AppStateProvider>
+						<App />
+					</AppStateProvider>
+				</MainLayout>
+			</UniverseProvider>
+			<ToastDrawer />
+		</ToastProvider>
 	</React.StrictMode>,
 );
