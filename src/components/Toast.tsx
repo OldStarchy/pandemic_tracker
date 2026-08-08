@@ -33,7 +33,6 @@ export function Toast({
 				maxWidth: '340px',
 				background: 'black',
 				border: '1px solid var(--color-text)',
-				borderRadius: '0.5rem',
 				boxShadow: '0 0 1rem black',
 				padding: '0.75rem',
 				paddingBottom: 'calc(0.75rem + 1px)',

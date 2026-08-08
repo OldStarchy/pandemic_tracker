@@ -9,13 +9,12 @@ export function ToastDrawer() {
 		<div
 			style={{
 				position: 'fixed',
-				top: '0.5rem',
+				top: 0,
 				left: '50%',
 				transform: 'translateX(-50%)',
 				zIndex: 2147483000,
 				display: 'flex',
 				flexDirection: 'column',
-				gap: '0.5rem',
 				alignItems: 'center',
 				pointerEvents: 'none',
 			}}
