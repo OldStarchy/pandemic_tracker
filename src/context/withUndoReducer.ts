@@ -12,6 +12,7 @@ interface RedoAction {
 }
 interface PushToHistoryAction {
 	type: typeof ACTION_PUSH_TO_HISTORY;
+	description: string;
 }
 interface ClearHistoryAction {
 	type: typeof ACTION_CLEAR_HISTORY;
@@ -31,8 +32,8 @@ export function redoAction(): RedoAction {
 	return { type: ACTION_REDO };
 }
 
-export function setKeyframe(): PushToHistoryAction {
-	return { type: ACTION_PUSH_TO_HISTORY };
+export function setKeyframe(description: string): PushToHistoryAction {
+	return { type: ACTION_PUSH_TO_HISTORY, description };
 }
 
 export function clearHistory(): ClearHistoryAction {
@@ -40,8 +41,8 @@ export function clearHistory(): ClearHistoryAction {
 }
 
 export interface StateWithUndo<T, TAction> {
-	past: { initial: T; actions: TAction[] }[];
-	future: TAction[][];
+	past: { initial: T; actions: TAction[]; description?: string }[];
+	future: { actions: TAction[]; description?: string }[];
 	current: T;
 	keyframe: boolean;
 }
@@ -73,7 +74,10 @@ export function withUndoReducer<T, TAction extends { type: string }>(
 				return {
 					past: newPast,
 					current: last.initial,
-					future: [last.actions, ...state.future],
+					future: [
+						{ actions: last.actions, description: last.description },
+						...state.future,
+					],
 					keyframe: true,
 				};
 
@@ -86,18 +90,30 @@ export function withUndoReducer<T, TAction extends { type: string }>(
 				return {
 					past: [
 						...state.past,
-						{ initial: state.current, actions: next },
+						{
+							initial: state.current,
+							actions: next.actions,
+							description: next.description,
+						},
 					],
 					future: newFuture,
-					current: next.reduce(rootReducer, state.current),
+					current: next.actions.reduce(rootReducer, state.current),
 					keyframe: true,
 				};
 			}
 			case ACTION_PUSH_TO_HISTORY: {
 				if (state.keyframe || state.past.length === 0) return state;
 
+				const newPast = [...state.past];
+				const last = newPast.pop()!;
+				newPast.push({
+					...last,
+					description: (action as PushToHistoryAction).description,
+				});
+
 				return {
 					...state,
+					past: newPast,
 					keyframe: true,
 				};
 			}

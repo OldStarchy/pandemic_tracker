@@ -46,7 +46,11 @@ const CreateCardFormImpl = memo(function CreateCardFormImpl({
 		dispatch(
 			createCards(INFECTION_DECK, 0, ...new Array(count).fill(name)),
 		);
-		dispatch(setKeyframe());
+		dispatch(
+			setKeyframe(
+				`Created ${count} "${name}" card${count === 1 ? '' : 's'}`,
+			),
+		);
 		setName('');
 		setCount(1);
 		setDidEdit(false);

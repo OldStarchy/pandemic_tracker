@@ -142,6 +142,18 @@ export function MainLayout({ children }: { children: ReactNode }) {
 								}}
 							>
 								<section>
+									<H3>Toast Notifications</H3>
+									<Para>
+										Actions like drawing, exiling,
+										shuffling, creating, and deleting
+										cards now show a toast notification
+										confirming what happened, so a stray
+										click is easy to catch. Undo and redo
+										show which action was undone or
+										redone.
+									</Para>
+								</section>
+								<section>
 									<H3>Exile from the Bottom of the Deck</H3>
 									<Para>
 										The "Draw Bottom" popup now also has an

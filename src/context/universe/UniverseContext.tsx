@@ -3,10 +3,17 @@ import {
 	Dispatch,
 	ReducerAction,
 	ReducerState,
+	useCallback,
 	useContext,
+	useEffect,
 	useReducer,
+	useRef,
 } from 'react';
+import { usePushToast } from '../ToastContext';
 import {
+	ACTION_PUSH_TO_HISTORY,
+	ACTION_REDO,
+	ACTION_UNDO,
 	createUseCanUndo,
 	emptyUndoState,
 	withUndoReducer,
@@ -27,8 +34,56 @@ const UniverseContext = createContext<[UniverseState, UniverseDispatch]>([
 ]);
 
 export function UniverseProvider({ children }: { children: React.ReactNode }) {
-	const [universe, dispatch] = useReducer(appReducer, undefined, () =>
+	const [universe, rawDispatch] = useReducer(appReducer, undefined, () =>
 		emptyUndoState<Universe, UniverseActions>(Universe.empty()),
+	);
+	const pushToast = usePushToast();
+
+	// `universe` above only reflects state as of the last render, so it goes
+	// stale across multiple dispatches within the same event handler (e.g.
+	// moveCard -> revealCard -> setKeyframe, all fired before React
+	// re-renders). This ref mirrors what useReducer's internal state will be
+	// by replaying the same pure `appReducer`, so the toast guards below
+	// always see the up-to-date state of the action they're reacting to.
+	const latestRef = useRef(universe);
+	useEffect(() => {
+		latestRef.current = universe;
+	}, [universe]);
+
+	const dispatch = useCallback<UniverseDispatch>(
+		(action) => {
+			const prev = latestRef.current;
+
+			switch (action.type) {
+				case ACTION_PUSH_TO_HISTORY:
+					if (!(prev.keyframe || prev.past.length === 0)) {
+						pushToast(action.description);
+					}
+					break;
+				case ACTION_UNDO: {
+					const last = prev.past[prev.past.length - 1];
+					if (last) {
+						pushToast(
+							`Undid "${last.description ?? 'previous action'}"`,
+						);
+					}
+					break;
+				}
+				case ACTION_REDO: {
+					const next = prev.future[0];
+					if (next) {
+						pushToast(
+							`Redid "${next.description ?? 'previous action'}"`,
+						);
+					}
+					break;
+				}
+			}
+
+			latestRef.current = appReducer(prev, action);
+			rawDispatch(action);
+		},
+		[pushToast],
 	);
 
 	return (
